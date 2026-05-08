@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi Job Board · Scraper Pro</title>
+  <!-- Font & base styles (kept same family, refined spacing) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f3f6fc;
+      --panel: #ffffff;
+      --muted: #5e6f8d;
+      --accent: #0a5ed7;
+      --accent2: #0945a0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-sm: 0 4px 12px rgba(0,20,50,0.06);
+      --shadow-hover: 0 12px 28px rgba(0,40,100,0.12);
+      --border-light: #eaeef5;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: #152b42;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 28px 40px;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(145deg, #1a5ee0, #0b3b9b);
+      color: white;
+      font-weight: 800;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      box-shadow: 0 6px 12px rgba(19, 80, 200, 0.2);
+    }
+    .brand-text h2 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0b1f3b;
+      line-height: 1.2;
+    }
+    .brand-text .small-tag {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* CARDS (stats) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--panel);
+      padding: 20px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: 0.2s;
+      border: 1px solid #fff;
+    }
+    .stat-card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: #d9e4fc;
+    }
+    .stat-card h3 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0b2b50;
+    }
+
+    /* TWO COLUMN LAYOUT – IMPROVED SYMMETRY & VISUAL WEIGHT */
+    .scraper-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 36px;
+    }
+
+    /* unified panel style with more breathing room */
+    .scraper-panel {
+      background: var(--panel);
+      padding: 1.8rem 1.8rem 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s, transform 0.15s;
+      border: 1px solid rgba(255,255,255,0.5);
+      display: flex;
+      flex-direction: column;
+    }
+    .scraper-panel:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .scraper-panel h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #0f2b48;
+      margin-bottom: 6px;
+    }
+    .scraper-panel .subhead {
+      font-size: 0.9rem;
+      color: #4f658d;
+      font-weight: 400;
+      margin-bottom: 24px;
+      border-bottom: 1px dashed #dce3ec;
+      padding-bottom: 14px;
+    }
+
+    /* input group */
+    .job-input-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .job-input-row input {
+      padding: 14px 16px;
+      border-radius: 60px;
+      border: 1.5px solid #e2e8f2;
+      background: #fafcff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: 0.15s;
+    }
+    .job-input-row input:focus {
+      border-color: var(--accent);
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(10,94,215,0.1);
+    }
+
+    /* board / company checklist – uniform style */
+    .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 28px;
+      margin: 20px 0 24px;
+    }
+    .check-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #1e364f;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .check-group label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      border-radius: 5px;
+      margin-right: 4px;
+    }
+
+    /* company specific list (grid) */
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+      margin: 12px 0 18px;
+    }
+    .company-grid label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      background: #f5f9ff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      transition: 0.15s;
+      border: 1px solid transparent;
+    }
+    .company-grid label:hover {
+      background: #e1ebfc;
+      border-color: #bacdf0;
+    }
+    .company-grid input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent2);
+    }
+
+    /* action buttons */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 12px 28px;
+      background: white;
+      color: #1f3b62;
+      border: 1.5px solid #cdddf5;
+      cursor: pointer;
+      transition: 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent), #0743a0);
+      color: white;
+      border: none;
+      box-shadow: 0 8px 16px -6px #0a5ed7;
+    }
+    .btn-primary:hover {
+      background: #094db0;
+      transform: scale(1.02);
+    }
+    .btn-outline:hover {
+      background: #e6efff;
+      border-color: #8dafe0;
+    }
+    .loading-indicator {
+      font-weight: 500;
+      color: var(--accent);
+      margin-left: 8px;
+    }
+
+    /* results panel */
+    .results-panel {
+      background: var(--panel);
+      border-radius: var(--radius-lg);
+      padding: 1.8rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+    }
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .btn-export {
+      background: #ecf3ff;
+      border: 1.5px solid #b7d0f3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 16px 8px 8px 8px;
+      font-weight: 600;
+      color: #2a426b;
+      border-bottom: 2px solid #dbe2ee;
+    }
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #eef3fc;
+      vertical-align: middle;
+    }
+    td a {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    /* history panel */
+    .history-panel {
+      background: var(--panel);
+      border-radius: var(--radius-lg);
+      padding: 1.8rem;
+      box-shadow: var(--shadow-sm);
+      margin-top: 20px;
+      display: none;
+    }
+    .history-panel.visible {
+      display: block;
+    }
+
+    .footnote {
+      font-size: 0.8rem;
+      color: #6b7c9e;
+      text-align: right;
+      margin-top: 30px;
+      border-top: 1px solid #d5e0f0;
+      padding-top: 24px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="brand">
+      <div class="logo">in</div>
+      <div class="brand-text">
+        <h2>Multi Job Board Scraper</h2>
+        <div class="small-tag">professional admin · real‑time aggregator</div>
+      </div>
+    </div>
+    <div class="small-tag">v2.0 · SaaS</div>
+  </header>
+
+  <!-- stats cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>LAST RUN STATUS</h3>
+      <div class="value" id="status">—</div>
+    </div>
+    <div class="stat-card">
+      <h3>LAST RUN TIME</h3>
+      <div class="value" id="runTime">—</div>
+    </div>
+    <div class="stat-card">
+      <h3>TOTAL RESULTS</h3>
+      <div class="value" id="total">0</div>
+    </div>
+    <div class="stat-card">
+      <h3>NEW RESULTS</h3>
+      <div class="value" id="new">0</div>
+    </div>
+  </div>
+
+  <!-- TWO CARDS: improved symmetry & spacing -->
+  <div class="scraper-row">
+    <!-- LEFT CARD: Run Scraper (public boards) -->
+    <div class="scraper-panel">
+      <h3>⚡ Run Scraper</h3>
+      <div class="subhead">Multi‑source public job boards</div>
+
+      <div class="job-input-row" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+        <input id="query" placeholder="Job title, e.g. Software Engineer" value="Software Engineer" />
+        <input id="location" placeholder="Location, e.g. Bangalore" value="Bangalore" />
+        <input id="maxJobs" type="number" value="5" min="1" step="1" />
+        <select id="timeFilter" style="padding: 14px 16px; border-radius: 60px; border: 1.5px solid #e2e8f2; background: #fafcff; font-family: 'Inter', sans-serif; font-size: 0.95rem;">
+          <option value="0.5">Last 30 minutes</option>
+          <option value="1">Last 1 hour</option>
+          <option value="3">Last 3 hours</option>
+          <option value="10">Last 10 hours</option>
+          <option value="24" selected>Last 24 hours</option>
+          <option value="72">Last 3 days</option>
+          <option value="168">Last 7 days</option>
+          <option value="0">Any time</option>
+        </select>
+      </div>
+
+      <!-- Add LinkedIn filter as a separate row for clarity -->
+      <div class="job-input-row" style="grid-template-columns: 1fr; margin-top: 10px;">
+        <select id="linkedinApplyFilter" style="padding: 14px 16px; border-radius: 60px; border: 1.5px solid #e2e8f2; background: #fafcff; font-family: 'Inter', sans-serif; font-size: 0.95rem;">
+          <option value="all" selected>LinkedIn: All Jobs</option>
+          <option value="easy_apply">LinkedIn: Easy Apply Only</option>
+          <option value="direct_apply">LinkedIn: External/Company Site Apply Only</option>
+        </select>
+      </div>
+
+      <div style="font-weight:600; color:#0b2f4e; margin-bottom:8px;">🗂️ Select boards</div>
+      <div class="check-group">
+        <label><input type="checkbox" value="linkedin" checked> LinkedIn</label>
+        <label><input type="checkbox" value="naukri" checked> Naukri</label>
+        <label><input type="checkbox" value="indeed" checked> Indeed</label>
+        <label><input type="checkbox" value="glassdoor"> Glassdoor</label>
+        <label><input type="checkbox" value="shine"> Shine</label>
+        <label><input type="checkbox" value="internshala"> Internshala</label>
+        <label><input type="checkbox" value="kyndryl"> Kyndryl</label>
+        <label><input type="checkbox" value="amazon"> Amazon</label>
+                <!-- Add this line with the other board checkboxes -->
+        <label><input type="checkbox" value="wellfound"> Wellfound (AngelList)</label>
+      </div>
+
+      <div class="action-bar">
+        <button id="runBtn" class="btn btn-primary">▶ Run now</button>
+        <button id="historyBtn" class="btn btn-outline">📋 History</button>
+        <span class="loading-indicator" id="loading"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT CARD: Company career portals (direct) -->
+    <div class="scraper-panel">
+      <h3>🏢 Company portals</h3>
+      <div class="subhead">Direct career site scraping</div>
+
+      <div style="margin: 4px 0 8px; font-size:0.95rem; color:#1e3d5e;">Select companies:</div>
+      <div class="company-grid" style="max-height: 280px; overflow-y: auto; padding-right: 6px;">
+        <label><input type="checkbox" value="mphasis"> Mphasis</label>
+        <label><input type="checkbox" value="quest"> Quest Global</label>
+        <!-- <label><input type="checkbox" value="rackspace"> Rackspace</label> -->
+        <label><input type="checkbox" value="ust"> UST (RippleHire)</label>
+        <label><input type="checkbox" value="zensar"> Zensar</label>
+        <!-- additional company example for balance -->
+        <!-- <label><input type="checkbox" value="cognizant"> Cognizant</label> -->
+        <!-- <label><input type="checkbox" value="accenture"> Accenture</label> -->
+        <!-- <label><input type="checkbox" value="infosys"> Infosys</label> -->
+        <label><input type="checkbox" value="birlasoft"> Birlasoft</label>
+        <label><input type="checkbox" value="brillio"> Brillio</label>
+        <label><input type="checkbox" value="citiustech"> Citiustech</label>
+        <label><input type="checkbox" value="coforge"> Coforge</label>
+        <label><input type="checkbox" value="epam"> EPAM</label>
+        <label><input type="checkbox" value="hexaware"> Hexaware</label>
+
+      </div>
+      <!-- subtle hint: same action bar (they share run) but can differentiate if needed; we'll keep consistent -->
+      <div class="action-bar" style="margin-top:28px;">
+        <span style="font-size:0.85rem; color:#4f658d;">⚙️ selections included in run</span>
+        <!-- note: both checkgroups are submitted with run button (already in js selects all checkboxes) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS + EXPORT -->
+  <div class="results-panel">
+      <div class="results-header">
+          <h3 style="font-size:1.5rem; font-weight:700;">📋 Results</h3>
+          <button class="btn btn-export" onclick="downloadCSV()">⬇ Export CSV</button>
+      </div>
+      
+      <!-- Add this error display area -->
+      <div id="errorMessages" style="margin-bottom: 20px; display: none;">
+          <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; border-radius: 8px;">
+              <strong style="color: #856404;">⚠️ Issues encountered:</strong>
+              <ul id="errorList" style="margin: 8px 0 0 20px; color: #856404;"></ul>
+          </div>
+      </div>
+
+      <table>
+          <thead>
+              <tr><th>Title</th><th>Company</th><th>Location</th><th>Source</th><th>URL</th></tr>
+          </thead>
+          <tbody id="results">
+              <!-- will be filled by js -->
+          </tbody>
+      </table>
+  </div>
+
+  <!-- HISTORY PANEL (hidden by default) -->
+  <div class="history-panel" id="historyPanel">
+    <h3 style="font-size:1.3rem; margin-bottom:16px;">📌 Search history</h3>
+    <table>
+      <thead><tr><th>Keyword</th><th>Location</th><th>Date & time</th><th>Open</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footnote">Multi Job Board Professional Scraper · enhanced UI for SaaS</div>
+</div>
+
+<script>
+  // ---------- same logic as original, enhanced ----------
+  function downloadCSV() {
+    const tableEl = document.querySelector(".results-panel table");
+    if (!tableEl) return alert("No table");
+
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""').replace(/\r?\n|\r/g, ' ')}"`;
+    const rows = Array.from(tableEl.querySelectorAll("tr")).map(tr => {
+      const cells = Array.from(tr.querySelectorAll("th, td")).map(cell => {
+        const link = cell.querySelector("a[href]");
+        return link ? escapeCsv(link.href) : escapeCsv(cell.innerText);
+      });
+      return cells.join(",");
+    });
+    const csv = "\ufeff" + rows.join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "jobs.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  async function runScraper(event) {
+    if (event) event.preventDefault();
+
+    const query = document.getElementById("query").value.trim();
+    const location = document.getElementById("location").value.trim();
+    const maxJobs = Number(document.getElementById("maxJobs").value) || 5;
+    const timeFilter = document.getElementById("timeFilter").value;
+    const linkedinApplyFilter = document.getElementById("linkedinApplyFilter").value;
+    const timeFilterHours = parseFloat(timeFilter);
+
+    // all checkboxes from both cards (public + company)
+    const selectedBoards = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+    if (selectedBoards.length === 0) return alert("Select at least one board or company.");
+    if (!query || !location) return alert("Enter job title and location");
+
+    const loading = document.getElementById("loading");
+    const statusEl = document.getElementById("status");
+    loading.textContent = "running...";
+    statusEl.textContent = "Running";
+
+    try {
+      const res = await fetch("http://127.0.0.1:5000/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          keyword: query, 
+          location, 
+          max_jobs: maxJobs, 
+          boards: selectedBoards,
+          time_filter: timeFilterHours,
+          linkedin_apply_filter: linkedinApplyFilter
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "request failed");
+
+      loading.textContent = "";
+      statusEl.textContent = "Success";
+      document.getElementById("runTime").textContent = new Date().toLocaleString();
+      document.getElementById("total").textContent = data.total_returned || 0;
+      document.getElementById("new").textContent = data.new_saved || 0;
+      // Clear previous errors
+      const errorContainer = document.getElementById("errorMessages");
+      const errorList = document.getElementById("errorList");
+      errorContainer.style.display = "none";
+      errorList.innerHTML = "";
+
+      // Display errors if any
+      if (data.errors && data.errors.length > 0) {
+          errorContainer.style.display = "block";
+          data.errors.forEach(error => {
+              const li = document.createElement("li");
+              li.textContent = error;
+              errorList.appendChild(li);
+          });
+      }
+
+      const tbody = document.getElementById("results");
+      tbody.innerHTML = "";
+      if (data.jobs && data.jobs.length === 0) {
+          // Show "no results" message in table
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td colspan="5" style="text-align: center; padding: 40px;">
+              <strong>No jobs found</strong><br>
+              Try different keywords or location
+          </td>`;
+          tbody.appendChild(tr);
+      } else {
+          (data.jobs || []).forEach(job => {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                  <td>${job.title || ''}</td>
+                  <td>${job.company || ''}</td>
+                  <td style="max-width:260px;white-space:normal;">${job.location || ''}</td>
+                  <td>${job.source || ''}</td>
+                  <td>${job.job_url ? `<a href="${job.job_url}" target="_blank" rel="noopener noreferrer">Apply</a>` : 'N/A'}</td>
+              `;
+              tbody.appendChild(tr);
+          });
+      }
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = "Error";
+      loading.textContent = "backend unreachable";
+    }
+  }
+
+  // history toggle
+  document.getElementById("historyBtn").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const panel = document.getElementById("historyPanel");
+    panel.classList.toggle("visible");
+    if (panel.classList.contains("visible")) {
+      await loadHistory();
+    }
+  });
+
+  async function loadHistory() {
+    const tbody = document.getElementById("historyBody");
+    tbody.innerHTML = "<tr><td colspan='4'>loading…</td></tr>";
+    try {
+      const res = await fetch("http://127.0.0.1:5000/history");
+      const data = await res.json();
+      tbody.innerHTML = "";
+      if (!data || data.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='4'>No history</td></tr>";
+        return;
+      }
+      data.forEach(h => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${h.keyword}</td><td>${h.location}</td><td>${h.created_at}</td>
+          <td><button class="btn-outline btn" style="padding:6px 16px;" onclick="openHistory(${h.id})">Open</button></td>`;
+        tbody.appendChild(tr);
+      });
+    } catch {
+      tbody.innerHTML = "<tr><td colspan='4'>error loading history</td></tr>";
+    }
+  }
+
+window.openHistory = async function(historyId) {
+      try {
+          const res = await fetch(`http://127.0.0.1:5000/history/${historyId}`);
+          const jobs = await res.json();
+          const tbody = document.getElementById("results");
+          tbody.innerHTML = "";
+          jobs.forEach(job => {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                  <td>${job.title || ''}</td>
+                  <td>${job.company || 'N/A'}</td>
+                  <td style="max-width:260px;white-space:normal;">${job.location || ''}</td>
+                  <td>${job.source || ''}</td>
+                  <td>${job.job_url ? `<a href="${job.job_url}" target="_blank" rel="noopener noreferrer">Apply</a>` : 'N/A'}</td>
+              `;
+              tbody.appendChild(tr);
+          });
+          document.getElementById("total").textContent = jobs.length;
+          document.getElementById("status").textContent = "History loaded";
+      } catch (err) {
+          console.error(err);
+          alert("Could not open history: " + err.message);
+      }
+  };
+  // Attach event
+  document.getElementById("runBtn").addEventListener("click", runScraper);
+
+  // optional: render something on load
+  window.renderResults = function(jobs) { /* (legacy) */ };
+</script>
+
+<!-- note: no changes to backend API contract; UI only -->
+</body>
+</html>
